@@ -1,0 +1,22 @@
+@baseUrl = http://localhost:3000/api
+@accessToken = replace-with-access-token
+
+### Вход
+POST {{baseUrl}}/users/login
+Content-Type: application/json
+
+{"email":"reader@example.org","password":"sample123"}
+
+### Публикации
+GET {{baseUrl}}/posts?limit=10&page=1
+
+### Лента
+GET {{baseUrl}}/posts/feed
+Authorization: Bearer {{accessToken}}
+
+### Создать публикацию
+POST {{baseUrl}}/posts
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{"type":"link","url":"https://example.org","tags":["readme"]}

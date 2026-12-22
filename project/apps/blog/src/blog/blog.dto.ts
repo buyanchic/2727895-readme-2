@@ -48,6 +48,7 @@ export class UserIdDto {
   @ApiProperty() @IsString() @IsNotEmpty() userId!: string;
 }
 export class PostQueryDto {
+  @ApiPropertyOptional() @IsOptional() @IsString() authorIds?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() authorId?: string;
   @ApiPropertyOptional({ enum: postTypes })
   @IsOptional()

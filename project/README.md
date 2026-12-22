@@ -87,3 +87,11 @@ GET /api/posts поддерживает page, limit (до 25), sort (date/likes/
 В `apps/notify` скопируйте .env.example в .env, задайте свои пароли, заполните RABBITMQ_URL (amqp://USER:PASSWORD@localhost:5672), NOTIFY_MONGO_URL (mongodb://USER:PASSWORD@localhost:27018/readme_notify?authSource=admin) и случайный NOTIFY_CRON_SECRET длиной от 32 символов. В .env сервисов users и blog задайте тот же RABBITMQ_URL и RABBITMQ_QUEUE. Не коммитьте .env.
 
 Из apps/notify выполните `docker compose up -d`; из project запустите `npx nx run notify:serve`, users и blog. События регистрации и публикации передаются через RabbitMQ, сохраняются в MongoDB и обрабатываются асинхронно. Интерфейс Mailpit: http://localhost:8025. Для запуска рассылки системным планировщиком отправьте POST на http://localhost:3004/api/notifications/send с заголовком X-Cron-Secret, равным настроенному секрету. Повторная рассылка уже отмеченных публикаций пропускается. При аварии между SMTP и фиксацией результата возможно повторное письмо; для production необходим outbox и распределённая блокировка.
+
+## API Gateway (задание 7.5)
+
+Единая точка входа — http://localhost:3000/api, OpenAPI — http://localhost:3000/docs. Запустите все сервисы, затем `npx nx run api-gateway:serve`. При необходимости скопируйте `apps/api-gateway/.env.example` в .env и измените адреса сервисов.
+
+Для операций изменения публикаций, подписок, комментариев, лайков и загрузки файлов передавайте Authorization: Bearer <accessToken>. Gateway проверяет пользователя через users и не доверяет идентификатору автора из тела запроса. Лента подписок доступна по GET /api/posts/feed. GET /api/posts/:id агрегирует публикацию и данные автора.
+
+POST /api/files принимает multipart/form-data с полем file (PNG/JPEG до 1 МБ); GET /api/files/:id возвращает метаданные, GET /api/files/:id/download — содержимое. Файлы хранятся в каталоге UPLOAD_DIR (по умолчанию uploads) и сохраняются после перезапуска. Проверяются размер и сигнатура файла; для production требуется полноценная проверка декодированного изображения. Не публикуйте внутренние HTTP-порты сервисов.
