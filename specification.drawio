@@ -1,0 +1,130 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="readme-architecture" name="Архитектура Readme">
+    <mxGraphModel dx="1600" dy="960" grid="1" gridSize="10" page="1" pageWidth="1600" pageHeight="960" background="#f8fafc">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Readme — архитектура микросервисов" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontSize=36;fontColor=#0f172a;fontStyle=1;fontFamily=DejaVu Sans;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="55" y="34" width="1470" height="50" />
+        </mxCell>
+        <mxCell id="subtitle" value="Проектирование приложения  •  Node.js / NestJS / Nx" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontSize=20;fontColor=#475569;fontStyle=0;fontFamily=DejaVu Sans;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="55" y="87" width="1450" height="32" />
+        </mxCell>
+        <mxCell id="e1" value="" edge="1" parent="1" source="client" target="gateway" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#64748b;exitX=0.5;exitY=1;entryX=0.5;entryY=0;dashed=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="gwusers" value="" edge="1" parent="1" source="gateway" target="users" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#64748b;exitX=0.19318181818181818;exitY=1;entryX=0.5;entryY=0;dashed=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="665" y="387" />
+              <mxPoint x="222" y="387" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="gwblog" value="" edge="1" parent="1" source="gateway" target="blog" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#64748b;exitX=0.3977272727272727;exitY=1;entryX=0.5;entryY=0;dashed=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="755" y="387" />
+              <mxPoint x="607" y="387" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="gwfiles" value="" edge="1" parent="1" source="gateway" target="files" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#64748b;exitX=0.6022727272727273;exitY=1;entryX=0.5;entryY=0;dashed=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="845" y="387" />
+              <mxPoint x="992" y="387" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="gwnotify" value="" edge="1" parent="1" source="gateway" target="notify" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#64748b;exitX=0.8068181818181818;exitY=1;entryX=0.5;entryY=0;dashed=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="935" y="387" />
+              <mxPoint x="1377" y="387" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="storageusers" value="" edge="1" parent="1" source="users" target="mongo" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#64748b;exitX=0.5;exitY=1;entryX=0.5;entryY=0;dashed=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="storageblog" value="" edge="1" parent="1" source="blog" target="postgres" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#64748b;exitX=0.5;exitY=1;entryX=0.5;entryY=0;dashed=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="storagefiles" value="" edge="1" parent="1" source="files" target="disk" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#64748b;exitX=0.5;exitY=1;entryX=0.5;entryY=0;dashed=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="storagenotify" value="" edge="1" parent="1" source="notify" target="smtp" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#64748b;exitX=0.5;exitY=1;entryX=0.5;entryY=0;dashed=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="notify_users" value="" edge="1" parent="1" source="notify" target="users" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#7c3aed;exitX=0.5;exitY=1;entryX=0;entryY=0.5;dashed=1;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1377" y="636" />
+              <mxPoint x="25" y="636" />
+              <mxPoint x="25" y="530" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="notify_blog" value="" edge="1" parent="1" source="notify" target="blog" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#7c3aed;exitX=0.5;exitY=1;entryX=0;entryY=0.5;dashed=1;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1377" y="636" />
+              <mxPoint x="405" y="636" />
+              <mxPoint x="405" y="530" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="client" value="&lt;b&gt;REST-клиент&lt;/b&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=15;spacingTop=14;fontSize=24;fontColor=#0f172a;fillColor=#e0e7ff;strokeColor=#818cf8;strokeWidth=2;fontFamily=DejaVu Sans;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="580" y="136" width="440" height="80" />
+        </mxCell>
+        <mxCell id="gateway" value="&lt;b&gt;API Gateway :3000&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:19px&quot;&gt;REST API • JWT • маршрутизация&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=15;spacingTop=14;fontSize=24;fontColor=#0f172a;fillColor=#dbeafe;strokeColor=#60a5fa;strokeWidth=2;fontFamily=DejaVu Sans;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="580" y="260" width="440" height="95" />
+        </mxCell>
+        <mxCell id="users" value="&lt;b&gt;Users :3001&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:19px&quot;&gt;Регистрация и вход&lt;br&gt;Профиль, подписки&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=15;spacingTop=14;fontSize=24;fontColor=#0f172a;fillColor=#dcfce7;strokeColor=#86b79c;strokeWidth=2;fontFamily=DejaVu Sans;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="55" y="450" width="335" height="160" />
+        </mxCell>
+        <mxCell id="mongo" value="&lt;b&gt;MongoDB&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:19px&quot;&gt;Пользователи&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=15;spacingTop=14;fontSize=24;fontColor=#0f172a;fillColor=#fef3c7;strokeColor=#d8b45c;strokeWidth=2;fontFamily=DejaVu Sans;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="55" y="675" width="335" height="97" />
+        </mxCell>
+        <mxCell id="blog" value="&lt;b&gt;Blog :3002&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:19px&quot;&gt;Посты, теги, поиск&lt;br&gt;Лайки, комментарии, лента&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=15;spacingTop=14;fontSize=24;fontColor=#0f172a;fillColor=#dcfce7;strokeColor=#86b79c;strokeWidth=2;fontFamily=DejaVu Sans;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="440" y="450" width="335" height="160" />
+        </mxCell>
+        <mxCell id="postgres" value="&lt;b&gt;PostgreSQL&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:19px&quot;&gt;Посты и связи&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=15;spacingTop=14;fontSize=24;fontColor=#0f172a;fillColor=#fef3c7;strokeColor=#d8b45c;strokeWidth=2;fontFamily=DejaVu Sans;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="440" y="675" width="335" height="97" />
+        </mxCell>
+        <mxCell id="files" value="&lt;b&gt;Files :3003&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:19px&quot;&gt;Загрузка изображений&lt;br&gt;Получение файлов&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=15;spacingTop=14;fontSize=24;fontColor=#0f172a;fillColor=#dcfce7;strokeColor=#86b79c;strokeWidth=2;fontFamily=DejaVu Sans;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="825" y="450" width="335" height="160" />
+        </mxCell>
+        <mxCell id="disk" value="&lt;b&gt;Файловое хранилище&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:19px&quot;&gt;Аватары и публикации&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=15;spacingTop=14;fontSize=24;fontColor=#0f172a;fillColor=#fef3c7;strokeColor=#d8b45c;strokeWidth=2;fontFamily=DejaVu Sans;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="825" y="675" width="335" height="97" />
+        </mxCell>
+        <mxCell id="notify" value="&lt;b&gt;Notify :3004&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:19px&quot;&gt;Рассылка уведомлений&lt;br&gt;Подготовка писем&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=15;spacingTop=14;fontSize=24;fontColor=#0f172a;fillColor=#dcfce7;strokeColor=#86b79c;strokeWidth=2;fontFamily=DejaVu Sans;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1210" y="450" width="335" height="160" />
+        </mxCell>
+        <mxCell id="smtp" value="&lt;b&gt;SMTP / Mailpit&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:19px&quot;&gt;Отправка и тестирование&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=15;spacingTop=14;fontSize=24;fontColor=#0f172a;fillColor=#fef3c7;strokeColor=#d8b45c;strokeWidth=2;fontFamily=DejaVu Sans;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1210" y="675" width="335" height="97" />
+        </mxCell>
+        <mxCell id="http" value="HTTP / JSON" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontSize=18;fontColor=#475569;fontStyle=0;fontFamily=DejaVu Sans;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="820" y="225" width="300" height="29" />
+        </mxCell>
+        <mxCell id="rest" value="Внутренние HTTP-запросы" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontSize=18;fontColor=#475569;fontStyle=0;fontFamily=DejaVu Sans;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="655" y="396" width="380" height="30" />
+        </mxCell>
+        <mxCell id="digest_label" value="Запросы Notify: получатели и новые публикации" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontSize=16;fontColor=#6d28d9;fontStyle=0;fontFamily=DejaVu Sans;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="700" y="642" width="590" height="25" />
+        </mxCell>
+        <mxCell id="legend1" value="Сплошные стрелки — запросы к сервисам и работа с хранилищами" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontSize=19;fontColor=#475569;fontStyle=0;fontFamily=DejaVu Sans;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="55" y="820" width="1490" height="30" />
+        </mxCell>
+        <mxCell id="legend2" value="Пунктир — Notify получает email пользователей и опубликованные записи по внутреннему API" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontSize=19;fontColor=#6d28d9;fontStyle=0;fontFamily=DejaVu Sans;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="55" y="854" width="1490" height="30" />
+        </mxCell>
+        <mxCell id="foot" value="Каждый сервис отвечает за одну область; Gateway — единая внешняя точка входа." style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacing=0;fontSize=18;fontColor=#475569;fontStyle=0;fontFamily=DejaVu Sans;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="55" y="904" width="1490" height="25" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
