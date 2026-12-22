@@ -1,3 +1,4 @@
+import { NotificationPublisher } from '@project/shared-types';
 import { Module } from '@nestjs/common';
 import { BlogController } from './blog.controller';
 import { BlogService } from './blog.service';
@@ -7,6 +8,7 @@ import { PrismaModule } from '../prisma/prisma.module';
   imports: [PrismaModule],
   controllers: [BlogController],
   providers: [
+    NotificationPublisher,
     BlogService,
     { provide: BlogRepository, useClass: PrismaBlogRepository },
   ],

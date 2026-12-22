@@ -81,3 +81,9 @@ npx nx run blog:serve
 POST /api/users/login возвращает пару токенов; POST /api/users/refresh принимает refreshToken; GET /api/users/check требует заголовок Authorization: Bearer <accessToken>. Изменение пароля и подписок разрешено только владельцу профиля. Примеры — в Swagger.
 
 GET /api/posts поддерживает page, limit (до 25), sort (date/likes/comments), authorId, type, tag и status. Фильтрация, сортировка и пагинация выполняются Prisma. Комментарии разбиваются на страницы по 50.
+
+## RabbitMQ и почтовые уведомления (задание 6.7)
+
+В `apps/notify` скопируйте .env.example в .env, задайте свои пароли, заполните RABBITMQ_URL (amqp://USER:PASSWORD@localhost:5672), NOTIFY_MONGO_URL (mongodb://USER:PASSWORD@localhost:27018/readme_notify?authSource=admin) и случайный NOTIFY_CRON_SECRET длиной от 32 символов. В .env сервисов users и blog задайте тот же RABBITMQ_URL и RABBITMQ_QUEUE. Не коммитьте .env.
+
+Из apps/notify выполните `docker compose up -d`; из project запустите `npx nx run notify:serve`, users и blog. События регистрации и публикации передаются через RabbitMQ, сохраняются в MongoDB и обрабатываются асинхронно. Интерфейс Mailpit: http://localhost:8025. Для запуска рассылки системным планировщиком отправьте POST на http://localhost:3004/api/notifications/send с заголовком X-Cron-Secret, равным настроенному секрету. Повторная рассылка уже отмеченных публикаций пропускается. При аварии между SMTP и фиксацией результата возможно повторное письмо; для production необходим outbox и распределённая блокировка.

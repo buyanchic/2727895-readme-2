@@ -155,6 +155,10 @@ export class BlogService {
     } = candidate;
     return this.repository.save({
       ...old,
+      publishedAt:
+        old.status === 'draft' && status === 'published'
+          ? new Date().toISOString()
+          : old.publishedAt,
       status,
       title,
       announcement,
