@@ -4,13 +4,13 @@
 
 ## Сервисы
 
-| Приложение | Назначение | HTTP-порт |
-| --- | --- | --- |
-| users | Регистрация, авторизация и профили пользователей, подписки | 3001 |
-| blog | Публикации, комментарии, лайки, теги, лента и поиск | 3002 |
-| files | Загрузка и хранение файлов и изображений | 3003 |
-| notify | Почтовые уведомления | 3004 |
-| api-gateway | Единая точка входа и агрегация ответов сервисов | 3000 |
+| Приложение  | Назначение                                                 | HTTP-порт |
+| ----------- | ---------------------------------------------------------- | --------- |
+| users       | Регистрация, авторизация и профили пользователей, подписки | 3001      |
+| blog        | Публикации, комментарии, лайки, теги, лента и поиск        | 3002      |
+| files       | Загрузка и хранение файлов и изображений                   | 3003      |
+| notify      | Почтовые уведомления                                       | 3004      |
+| api-gateway | Единая точка входа и агрегация ответов сервисов            | 3000      |
 
 Сервисы независимы. На данном этапе это сгенерированные приложения NestJS с тестовым GET /api; доменная логика будет реализована в следующих заданиях.
 
@@ -34,3 +34,15 @@ npx nx run users:serve
 npx nx run-many -t build
 npx nx run-many -t test
 ```
+
+## REST API (задание 2.11)
+
+Документация Swagger: http://localhost:3001/docs (users), http://localhost:3002/docs (blog), http://localhost:3003/docs (files).
+
+- Users: POST /api/users/register, POST /api/users/login, GET /api/users/:id, PATCH /api/users/:id/password, GET /api/users/:id/subscriptions, POST и DELETE /api/users/:id/subscriptions/:authorId.
+- Blog: POST и GET /api/posts, GET /api/posts/search?q=, GET, PATCH и DELETE /api/posts/:id, POST /api/posts/:id/reposts, GET и POST /api/posts/:id/comments, DELETE /api/posts/:id/comments/:commentId, POST и DELETE /api/posts/:id/likes.
+- Files: POST /api/files (метаданные файла), GET /api/files/:id.
+- API Gateway: точка входа для будущей агрегации и маршрутизации, реализация взаимодействия запланирована для модуля 7.
+- Notify: пока без REST API.
+
+В учебных заготовках данные хранятся в памяти, пропадают при перезапуске. Идентификаторы автора пока передаются явно; JWT, проверка прав на основе токена, базы данных, фактическая загрузка файла и интеграция сервисов будут добавлены далее. Не использовать порты сервисов напрямую в production.
