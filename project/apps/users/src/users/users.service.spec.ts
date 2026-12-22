@@ -1,8 +1,8 @@
 import { UsersService } from './users.service';
-import { UserRepository } from './user.repository';
+import { MemoryUserRepository } from './user.memory-repository';
 describe('UsersService', () => {
   it('registers and authenticates without exposing password hashes', async () => {
-    const service = new UsersService(new UserRepository());
+    const service = new UsersService(new MemoryUserRepository());
     const dto = {
       email: 'test@example.org',
       name: 'Reader',
@@ -15,6 +15,6 @@ describe('UsersService', () => {
       service.login({ ...dto, password: 'wrong' }),
     ).rejects.toThrow();
     await expect(service.register(dto)).rejects.toThrow();
-    expect(service.detail(user.id)).not.toHaveProperty('passwordHash');
+    expect(await service.detail(user.id)).not.toHaveProperty('passwordHash');
   });
 });

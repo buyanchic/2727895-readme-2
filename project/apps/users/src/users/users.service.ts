@@ -19,8 +19,8 @@ export class UsersService {
       password.length <= 12
     );
   }
-  private user(id: string) {
-    const user = this.repository.findById(id);
+  private async user(id: string) {
+    const user = await this.repository.findById(id);
     if (!user) throw new NotFoundException('Пользователь не найден');
     return user;
   }
@@ -35,18 +35,18 @@ export class UsersService {
       !this.validPassword(dto.password)
     )
       throw new BadRequestException('Некорректные данные регистрации');
-    if (this.repository.findByEmail(dto.email))
+    if (await this.repository.findByEmail(dto.email))
       throw new ConflictException('Email уже зарегистрирован');
     const user = new UserEntity(dto);
     await user.setPassword(dto.password);
-    if (this.repository.findByEmail(dto.email))
+    if (await this.repository.findByEmail(dto.email))
       throw new ConflictException('Email уже зарегистрирован');
-    return this.repository.save(user).toPublic();
+    return (await this.repository.save(user)).toPublic();
   }
   async login(dto: LoginUserDto) {
     const user =
       typeof dto?.email === 'string'
-        ? this.repository.findByEmail(dto.email)
+        ? await this.repository.findByEmail(dto.email)
         : undefined;
     if (
       !user ||
@@ -56,14 +56,14 @@ export class UsersService {
       throw new UnauthorizedException('Неверный email или пароль');
     return user.toPublic();
   }
-  detail(id: string) {
+  async detail(id: string) {
     return {
-      ...this.user(id).toPublic(),
-      followersCount: this.repository.followers(id),
+      ...(await this.user(id)).toPublic(),
+      followersCount: await this.repository.followers(id),
     };
   }
   async changePassword(id: string, dto: ChangePasswordDto) {
-    const user = this.user(id);
+    const user = await this.user(id);
     if (
       typeof dto?.currentPassword !== 'string' ||
       !(await user.comparePassword(dto.currentPassword))
@@ -72,21 +72,21 @@ export class UsersService {
     if (!this.validPassword(dto.newPassword))
       throw new BadRequestException('Некорректный новый пароль');
     await user.setPassword(dto.newPassword);
-    this.repository.save(user);
+    await this.repository.save(user);
   }
-  follow(id: string, authorId: string) {
-    this.user(id);
-    this.user(authorId);
+  async follow(id: string, authorId: string) {
+    await this.user(id);
+    await this.user(authorId);
     if (id === authorId)
       throw new BadRequestException('Нельзя подписаться на себя');
-    this.repository.follow(id, authorId);
+    await this.repository.follow(id, authorId);
   }
-  unfollow(id: string, authorId: string) {
-    this.user(id);
-    this.repository.unfollow(id, authorId);
+  async unfollow(id: string, authorId: string) {
+    await this.user(id);
+    await this.repository.unfollow(id, authorId);
   }
-  following(id: string) {
-    this.user(id);
+  async following(id: string) {
+    await this.user(id);
     return this.repository.following(id);
   }
 }
