@@ -56,4 +56,21 @@ Users хранит пользователей и подписки в MongoDB. П
 3. Из корня рабочего пространства `project`: `npm ci`, затем `npx nx run users:serve`. Документация http://localhost:3001/docs.
 4. Для остановки контейнеров: `docker compose down`. Данные остаются в именованном томе MongoDB.
 
-Конфигурация обязательна: сервис остановится при отсутствии переменных подключения. Blog и Files пока продолжают работать в памяти.
+Конфигурация обязательна: сервис остановится при отсутствии переменных подключения. Files пока продолжает работать в памяти. Blog использует PostgreSQL.
+
+## PostgreSQL (задание 4.13)
+
+1. В `apps/blog` создайте `.env` из `.env.example`. Установите собственные пароли для PostgreSQL и pgAdmin, заполните DATABASE_URL (формат `postgresql://USER:PASSWORD@localhost:5432/readme_blog`; специальные символы пароля кодируются в URL). Не коммитьте .env.
+2. Из `apps/blog`: `docker compose up -d`. После успешной проверки состояния контейнера pgAdmin доступен на http://localhost:8082.
+3. Из корня `project`:
+
+```sh
+npm ci
+npx nx run blog:db-validate
+npx nx run blog:db-generate
+npx nx run blog:db-migrate
+npx nx run blog:db-fill
+npx nx run blog:serve
+```
+
+Начальная миграция создаёт публикации, комментарии, лайки и ограничения целостности. Заполнение идемпотентно. `blog:db-reset` удаляет данные базы; используйте его только для локальной разработки. Примеры запросов находятся в `apps/blog/blog.http`.

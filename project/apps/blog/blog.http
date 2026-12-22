@@ -1,0 +1,33 @@
+@baseUrl = http://localhost:3002/api
+@postId = seed-post-1
+@authorId = seed-author-1
+
+### Создать публикацию
+POST {{baseUrl}}/posts
+Content-Type: application/json
+
+{"authorId":"seed-author-1","type":"link","url":"https://example.org","tags":["readme"]}
+
+### Получить публикации
+GET {{baseUrl}}/posts
+
+### Получить публикацию
+GET {{baseUrl}}/posts/{{postId}}
+
+### Обновить публикацию
+PATCH {{baseUrl}}/posts/{{postId}}
+Content-Type: application/json
+
+{"authorId":"{{authorId}}","description":"Обновлённое описание"}
+
+### Комментарии
+GET {{baseUrl}}/posts/{{postId}}/comments
+
+### Добавить комментарий
+POST {{baseUrl}}/posts/{{postId}}/comments
+Content-Type: application/json
+
+{"authorId":"seed-author-2","text":"Хорошая публикация!"}
+
+### Удалить публикацию
+DELETE {{baseUrl}}/posts/{{postId}}?userId={{authorId}}
