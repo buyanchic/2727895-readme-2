@@ -38,9 +38,11 @@ model Post {
   createdAt      DateTime   @default(now())
   publishedAt    DateTime   @default(now())
   originalPostId String?
+  originalAuthorId String?
   comments       Comment[]
   likes          Like[]
 
+  @@unique([authorId, originalPostId])
   @@index([authorId, status, publishedAt])
   @@index([status, publishedAt])
 }

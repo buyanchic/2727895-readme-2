@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -122,12 +123,19 @@ export class BlogService {
     const post = await this.requirePost(id);
     return {
       ...post,
+      isRepost: !!post.originalPostId,
       likesCount: await this.repository.countLikes(id),
       commentsCount: await this.repository.countComments(id),
     };
   }
   async list(query: PostQueryDto = {}) {
-    return this.repository.list(query);
+    return (await this.repository.list(query)).map((post) => ({
+      ...post,
+      isRepost: !!post.originalPostId,
+    }));
+  }
+  async countPublished(authorId: string) {
+    return { count: await this.repository.countPublished(authorId) };
   }
   async update(id: string, dto: UpdatePostDto) {
     const old = await this.requirePost(id);
@@ -155,8 +163,9 @@ export class BlogService {
     } = candidate;
     return this.repository.save({
       ...old,
-      publishedAt:
-        old.status === 'draft' && status === 'published'
+      publishedAt: dto.publishedAt
+        ? new Date(dto.publishedAt).toISOString()
+        : old.status === 'draft' && status === 'published'
           ? new Date().toISOString()
           : old.publishedAt,
       status,
@@ -178,14 +187,23 @@ export class BlogService {
   }
   async repost(id: string, userId: string) {
     const original = await this.requirePost(id);
-    if (original.status !== 'published' || !userId)
+    if (
+      original.status !== 'published' ||
+      !userId ||
+      original.authorId === userId ||
+      original.originalAuthorId === userId
+    )
       throw new BadRequestException('Репост недоступен');
+    const originalPostId = original.originalPostId ?? original.id;
+    if (await this.repository.findRepost(userId, originalPostId))
+      throw new ConflictException('Репост уже существует');
     const now = new Date().toISOString();
     return this.repository.save({
       ...original,
       id: randomUUID(),
       authorId: userId,
-      originalPostId: original.id,
+      originalPostId,
+      originalAuthorId: original.originalAuthorId ?? original.authorId,
       createdAt: now,
       publishedAt: now,
     });
@@ -229,7 +247,8 @@ export class BlogService {
     });
   }
   async unlike(postId: string, userId: string) {
-    await this.requirePost(postId);
+    if ((await this.requirePost(postId)).status !== 'published')
+      throw new NotFoundException();
     await this.repository.deleteLike(postId, userId);
   }
 }

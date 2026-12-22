@@ -21,6 +21,16 @@ class TestRepository extends BlogRepository {
       })),
     );
   }
+  async countPublished(authorId: string) {
+    return [...this.posts.values()].filter(
+      (p) => p.authorId === authorId && p.status === 'published',
+    ).length;
+  }
+  async findRepost(authorId: string, originalPostId: string) {
+    return [...this.posts.values()].find(
+      (p) => p.authorId === authorId && p.originalPostId === originalPostId,
+    );
+  }
   async delete(id: string) {
     this.posts.delete(id);
     for (const [key, c] of this.comments)
@@ -64,6 +74,11 @@ describe('BlogService', () => {
       tags: ['Test', 'test'],
     });
     expect(post.tags).toEqual(['test']);
+    const repost = await service.repost(post.id, 'second');
+    expect(repost.originalAuthorId).toBe('author');
+    await expect(service.repost(post.id, 'second')).rejects.toThrow();
+    await expect(service.repost(post.id, 'author')).rejects.toThrow();
+    expect(await service.countPublished('author')).toEqual({ count: 1 });
     await service.like(post.id, 'reader');
     await service.like(post.id, 'reader');
     await service.comment(post.id, {

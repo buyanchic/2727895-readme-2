@@ -5,6 +5,7 @@ import {
   UsersGatewayController,
   PostsGatewayController,
   FilesGatewayController,
+  NotificationsGatewayController,
 } from '../gateway/gateway.controller';
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import {
     UsersGatewayController,
     PostsGatewayController,
     FilesGatewayController,
+    NotificationsGatewayController,
   ],
   providers: [GatewayService],
 })

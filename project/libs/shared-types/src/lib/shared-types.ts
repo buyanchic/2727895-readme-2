@@ -30,6 +30,7 @@ export interface Post {
   createdAt: string;
   publishedAt: string;
   originalPostId?: string;
+  originalAuthorId?: string;
 }
 export interface Comment {
   id: string;

@@ -3,6 +3,7 @@
  * This is only a minimal backend to get started.
  */
 
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ConfigService } from '@nestjs/config';
 import { Transport, MicroserviceOptions } from '@nestjs/microservices';
 import { Logger } from '@nestjs/common';
@@ -26,6 +27,17 @@ async function bootstrap() {
   app.enableShutdownHooks();
   const globalPrefix = 'api';
   app.setGlobalPrefix(globalPrefix);
+  SwaggerModule.setup(
+    'docs',
+    app,
+    SwaggerModule.createDocument(
+      app,
+      new DocumentBuilder()
+        .setTitle('Readme notifications API')
+        .setVersion('1.0')
+        .build(),
+    ),
+  );
   const port = process.env.PORT || 3004;
   await app.listen(port);
   // Set when Nx waits for this server to be ready
