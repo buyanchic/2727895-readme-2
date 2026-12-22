@@ -72,7 +72,9 @@ export class PrismaBlogRepository extends BlogRepository {
     const where: Prisma.PostWhereInput = {
       status:
         query.status === 'draft' && query.authorId ? 'draft' : 'published',
-      authorId: query.authorId,
+      authorId: query.authorIds
+        ? { in: query.authorIds.split(',').filter(Boolean) }
+        : query.authorId,
       type: query.type,
       tags: query.tag ? { has: query.tag.toLowerCase() } : undefined,
       title: query.search
