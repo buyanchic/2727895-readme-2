@@ -12,8 +12,8 @@ import { BlogRepository } from './blog.repository';
 @Injectable()
 export class BlogService {
   constructor(private readonly repository: BlogRepository) {}
-  private requirePost(id: string) {
-    const post = this.repository.find(id);
+  private async requirePost(id: string) {
+    const post = await this.repository.find(id);
     if (!post) throw new NotFoundException('Публикация не найдена');
     return post;
   }
@@ -113,19 +113,15 @@ export class BlogService {
       publishedAt: now,
     });
   }
-  detail(id: string) {
-    const post = this.requirePost(id);
+  async detail(id: string) {
+    const post = await this.requirePost(id);
     return {
       ...post,
-      likesCount: [...this.repository.likes.values()].filter(
-        (l) => l.postId === id,
-      ).length,
-      commentsCount: [...this.repository.comments.values()].filter(
-        (c) => c.postId === id,
-      ).length,
+      likesCount: await this.repository.countLikes(id),
+      commentsCount: (await this.repository.getComments(id)).length,
     };
   }
-  list(
+  async list(
     query: {
       authorId?: string;
       type?: string;
@@ -142,8 +138,7 @@ export class BlogService {
         25,
         Math.max(1, parseInt(query.limit || '25', 10) || 25),
       );
-    const posts = this.repository
-      .list()
+    const filtered = (await this.repository.list())
       .filter(
         (p) =>
           p.status ===
@@ -156,19 +151,20 @@ export class BlogService {
         (p) =>
           !query.search ||
           p.title?.toLowerCase().includes(query.search.toLowerCase()),
-      )
-      .map((p) => this.detail(p.id))
-      .sort((a, b) =>
-        query.sort === 'likes'
-          ? b.likesCount - a.likesCount
-          : query.sort === 'comments'
-            ? b.commentsCount - a.commentsCount
-            : b.publishedAt.localeCompare(a.publishedAt),
       );
+    const posts = (
+      await Promise.all(filtered.map((p) => this.detail(p.id)))
+    ).sort((a, b) =>
+      query.sort === 'likes'
+        ? b.likesCount - a.likesCount
+        : query.sort === 'comments'
+          ? b.commentsCount - a.commentsCount
+          : b.publishedAt.localeCompare(a.publishedAt),
+    );
     return posts.slice((page - 1) * limit, page * limit);
   }
-  update(id: string, dto: UpdatePostDto) {
-    const old = this.requirePost(id);
+  async update(id: string, dto: UpdatePostDto) {
+    const old = await this.requirePost(id);
     if (old.authorId !== dto.authorId)
       throw new ForbiddenException(
         'Только автор может редактировать публикацию',
@@ -205,13 +201,13 @@ export class BlogService {
       tags: this.tags(candidate.tags),
     });
   }
-  remove(id: string, userId: string) {
-    if (this.requirePost(id).authorId !== userId)
+  async remove(id: string, userId: string) {
+    if ((await this.requirePost(id)).authorId !== userId)
       throw new ForbiddenException('Только автор может удалить публикацию');
-    this.repository.delete(id);
+    await this.repository.delete(id);
   }
-  repost(id: string, userId: string) {
-    const original = this.requirePost(id);
+  async repost(id: string, userId: string) {
+    const original = await this.requirePost(id);
     if (original.status !== 'published' || !userId)
       throw new BadRequestException('Репост недоступен');
     const now = new Date().toISOString();
@@ -224,9 +220,9 @@ export class BlogService {
       publishedAt: now,
     });
   }
-  comment(postId: string, dto: CreateCommentDto) {
+  async comment(postId: string, dto: CreateCommentDto) {
     if (
-      this.requirePost(postId).status !== 'published' ||
+      (await this.requirePost(postId)).status !== 'published' ||
       !dto.authorId ||
       typeof dto.text !== 'string' ||
       dto.text.length < 10 ||
@@ -240,33 +236,34 @@ export class BlogService {
       text: dto.text,
       createdAt: new Date().toISOString(),
     };
-    this.repository.comments.set(comment.id, comment);
+    await this.repository.saveComment(comment);
     return comment;
   }
-  comments(postId: string, page: string = '1') {
-    if (this.requirePost(postId).status !== 'published')
+  async comments(postId: string, page: string = '1') {
+    if ((await this.requirePost(postId)).status !== 'published')
       throw new NotFoundException();
     const offset = (Math.max(1, parseInt(page, 10) || 1) - 1) * 50;
-    return [...this.repository.comments.values()]
-      .filter((c) => c.postId === postId)
-      .slice(offset, offset + 50);
+    return (await this.repository.getComments(postId)).slice(
+      offset,
+      offset + 50,
+    );
   }
-  removeComment(postId: string, id: string, userId: string) {
-    const c = this.repository.comments.get(id);
+  async removeComment(postId: string, id: string, userId: string) {
+    const c = await this.repository.getComment(id);
     if (!c || c.postId !== postId) throw new NotFoundException();
     if (c.authorId !== userId) throw new ForbiddenException();
-    this.repository.comments.delete(id);
+    await this.repository.deleteComment(id);
   }
-  like(postId: string, userId: string) {
-    if (this.requirePost(postId).status !== 'published' || !userId)
+  async like(postId: string, userId: string) {
+    if ((await this.requirePost(postId)).status !== 'published' || !userId)
       throw new BadRequestException();
-    this.repository.likes.set(JSON.stringify([postId, userId]), {
+    await this.repository.saveLike({
       postId,
       userId,
     });
   }
-  unlike(postId: string, userId: string) {
-    this.requirePost(postId);
-    this.repository.likes.delete(JSON.stringify([postId, userId]));
+  async unlike(postId: string, userId: string) {
+    await this.requirePost(postId);
+    await this.repository.deleteLike(postId, userId);
   }
 }
