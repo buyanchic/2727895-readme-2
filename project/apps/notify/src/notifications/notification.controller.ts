@@ -4,6 +4,7 @@ import {
   Post,
   UnauthorizedException,
 } from '@nestjs/common';
+import { ApiHeader, ApiTags } from '@nestjs/swagger';
 import { ConfigService } from '@nestjs/config';
 import { Ctx, EventPattern, Payload, RmqContext } from '@nestjs/microservices';
 import {
@@ -27,6 +28,7 @@ class PublishedEvent {
   @IsString() @IsNotEmpty() title!: string;
   @IsISO8601() publishedAt!: string;
 }
+@ApiTags('notifications')
 @Controller('notifications')
 export class NotificationController {
   constructor(
@@ -68,6 +70,7 @@ export class NotificationController {
     }
   }
   @Post('send')
+  @ApiHeader({ name: 'x-cron-secret', required: true })
   send(@Headers('x-cron-secret') token: string) {
     const expected = Buffer.from(
       this.config.getOrThrow<string>('NOTIFY_CRON_SECRET'),

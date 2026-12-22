@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import {
   IsString,
+  IsISO8601,
   IsNotEmpty,
   IsOptional,
   IsIn,
@@ -38,6 +39,10 @@ export class CreatePostDto {
   tags?: string[];
 }
 export class UpdatePostDto extends PartialType(CreatePostDto) {
+  @ApiPropertyOptional({ format: 'date-time' })
+  @IsOptional()
+  @IsISO8601()
+  publishedAt?: string;
   @ApiProperty() @IsString() @IsNotEmpty() override authorId!: string;
 }
 export class CreateCommentDto {

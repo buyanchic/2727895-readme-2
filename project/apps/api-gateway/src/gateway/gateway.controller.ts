@@ -13,6 +13,7 @@ import {
   UseInterceptors,
   StreamableFile,
   BadRequestException,
+  ForbiddenException,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -22,6 +23,7 @@ import {
   ApiQuery,
 } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
+import type { FileInfo } from '@project/shared-types';
 import { GatewayService } from './gateway.service';
 const pathId = encodeURIComponent;
 const queryString = (query: Record<string, string>) =>
@@ -49,8 +51,47 @@ export class UsersGatewayController {
       },
     },
   })
-  register(@Body() body: object) {
+  async register(
+    @Body() body: Record<string, unknown>,
+    @Headers('authorization') auth: string,
+  ) {
+    if (auth) {
+      await this.gateway.identity(auth);
+      throw new ForbiddenException('Регистрация доступна анонимным клиентам');
+    }
+    if (body.avatarId !== undefined) {
+      if (typeof body.avatarId !== 'string')
+        throw new BadRequestException('Некорректный идентификатор аватара');
+      const avatar = await this.gateway.call<FileInfo>(
+        'files',
+        '/files/' + pathId(body.avatarId),
+      );
+      if (avatar.size > 500 * 1024)
+        throw new BadRequestException('Аватар не более 500 КБ');
+    }
     return this.gateway.call('users', '/users/register', 'POST', body);
+  }
+  @Post('avatar')
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['file'],
+      properties: { file: { type: 'string', format: 'binary' } },
+    },
+  })
+  @UseInterceptors(
+    FileInterceptor('file', { limits: { fileSize: 500 * 1024, files: 1 } }),
+  )
+  async avatar(@UploadedFile() file: Upload) {
+    if (!file) throw new BadRequestException('Не передан файл');
+    const form = new FormData();
+    form.append(
+      'file',
+      new Blob([new Uint8Array(file.buffer)], { type: file.mimetype }),
+      file.originalname,
+    );
+    return this.gateway.call('files', '/files', 'POST', form);
   }
   @Post('login')
   @HttpCode(200)
@@ -82,7 +123,7 @@ export class UsersGatewayController {
     return this.gateway.identity(auth);
   }
   @Get(':id') detail(@Param('id') id: string) {
-    return this.gateway.call('users', '/users/' + pathId(id));
+    return this.gateway.profile(id);
   }
   @Patch(':id/password')
   @ApiBody({
@@ -162,6 +203,13 @@ export class UsersGatewayController {
 @Controller('posts')
 export class PostsGatewayController {
   constructor(private readonly gateway: GatewayService) {}
+  private async checkFile(body: Record<string, unknown>) {
+    if (body.fileId !== undefined) {
+      if (typeof body.fileId !== 'string')
+        throw new BadRequestException('Некорректный файл');
+      await this.gateway.call('files', '/files/' + pathId(body.fileId));
+    }
+  }
   @Get()
   @ApiQuery({ name: 'page', required: false })
   @ApiQuery({ name: 'limit', required: false })
@@ -179,12 +227,12 @@ export class PostsGatewayController {
       const user = await this.gateway.identity(auth);
       query.authorId = user.id;
     }
-    return this.gateway.call('blog', '/posts?' + queryString(query));
+    return this.gateway.listPosts('/posts?' + queryString(query));
   }
   @Get('search')
   @ApiQuery({ name: 'q', required: true })
   search(@Query('q') q: string) {
-    return this.gateway.call('blog', '/posts/search?q=' + pathId(q ?? ''));
+    return this.gateway.listPosts('/posts/search?q=' + pathId(q ?? ''));
   }
   @Get('feed')
   @ApiBearerAuth()
@@ -197,14 +245,12 @@ export class PostsGatewayController {
       'users',
       '/users/' + pathId(me.id) + '/subscriptions',
     );
-    if (!following.length) return [];
-    return this.gateway.call(
-      'blog',
+    return this.gateway.listPosts(
       '/posts?' +
         queryString({
           ...query,
           status: 'published',
-          authorIds: following.join(','),
+          authorIds: [...new Set([me.id, ...following])].join(','),
         }),
     );
   }
@@ -243,6 +289,7 @@ export class PostsGatewayController {
     @Headers('authorization') auth: string,
   ) {
     const user = await this.gateway.identity(auth);
+    await this.checkFile(body);
     return this.gateway.call('blog', '/posts', 'POST', {
       ...body,
       authorId: user.id,
@@ -256,6 +303,7 @@ export class PostsGatewayController {
     @Headers('authorization') auth: string,
   ) {
     const user = await this.gateway.identity(auth);
+    await this.checkFile(body);
     return this.gateway.call('blog', '/posts/' + pathId(id), 'PATCH', {
       ...body,
       authorId: user.id,
@@ -408,5 +456,16 @@ export class FilesGatewayController {
     return new StreamableFile(Buffer.from(await response.arrayBuffer()), {
       type: response.headers.get('content-type') ?? 'application/octet-stream',
     });
+  }
+}
+
+@ApiTags('notifications')
+@Controller('notifications')
+export class NotificationsGatewayController {
+  constructor(private readonly gateway: GatewayService) {}
+  @Post('send')
+  @ApiBearerAuth()
+  send(@Headers('authorization') auth: string) {
+    return this.gateway.sendNewsletter(auth);
   }
 }

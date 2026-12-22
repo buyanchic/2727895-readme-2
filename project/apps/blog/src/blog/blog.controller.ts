@@ -57,6 +57,9 @@ export class BlogController {
   ) {
     return q ? this.service.list({ search: q, limit: 20 }) : [];
   }
+  @Get('count/:authorId') count(@Param('authorId') authorId: string) {
+    return this.service.countPublished(authorId);
+  }
   @Get(':id') detail(@Param('id') id: string) {
     return this.service.detail(id);
   }

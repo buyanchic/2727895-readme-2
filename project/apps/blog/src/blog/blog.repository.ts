@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, ConflictException } from '@nestjs/common';
 import type { Post, Comment, Like } from '@project/shared-types';
 import type {
   Prisma,
@@ -14,6 +14,11 @@ export abstract class BlogRepository {
   abstract list(
     query?: PostQueryDto,
   ): Promise<(Post & { likesCount: number; commentsCount: number })[]>;
+  abstract countPublished(authorId: string): Promise<number>;
+  abstract findRepost(
+    authorId: string,
+    originalPostId: string,
+  ): Promise<Post | undefined>;
   abstract delete(id: string): Promise<void>;
   abstract getComments(postId: string, page?: number): Promise<Comment[]>;
   abstract countComments(postId: string): Promise<number>;
@@ -37,6 +42,7 @@ function toPost(row: DbPost): Post {
     fileId: row.fileId ?? undefined,
     description: row.description ?? undefined,
     originalPostId: row.originalPostId ?? undefined,
+    originalAuthorId: row.originalAuthorId ?? undefined,
     createdAt: row.createdAt.toISOString(),
     publishedAt: row.publishedAt.toISOString(),
   };
@@ -56,13 +62,24 @@ export class PrismaBlogRepository extends BlogRepository {
       createdAt: new Date(post.createdAt),
       publishedAt: new Date(post.publishedAt),
     };
-    return toPost(
-      await this.prisma.post.upsert({
-        where: { id: post.id },
-        create: data,
-        update: data,
-      }),
-    );
+    try {
+      return toPost(
+        await this.prisma.post.upsert({
+          where: { id: post.id },
+          create: data,
+          update: data,
+        }),
+      );
+    } catch (error) {
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        error.code === 'P2002'
+      )
+        throw new ConflictException('Репост уже существует');
+      throw error;
+    }
   }
   async find(id: string) {
     const row = await this.prisma.post.findUnique({ where: { id } });
@@ -72,13 +89,18 @@ export class PrismaBlogRepository extends BlogRepository {
     const where: Prisma.PostWhereInput = {
       status:
         query.status === 'draft' && query.authorId ? 'draft' : 'published',
-      authorId: query.authorIds
-        ? { in: query.authorIds.split(',').filter(Boolean) }
-        : query.authorId,
+      authorId:
+        query.authorIds && query.status !== 'draft'
+          ? { in: query.authorIds.split(',').filter(Boolean) }
+          : query.authorId,
       type: query.type,
       tags: query.tag ? { has: query.tag.toLowerCase() } : undefined,
-      title: query.search
-        ? { contains: query.search, mode: 'insensitive' }
+      OR: query.search?.trim()
+        ? query.search
+            .trim()
+            .split(/\s+/)
+            .slice(0, 20)
+            .map((word) => ({ title: { contains: word, mode: 'insensitive' } }))
         : undefined,
     };
     const orderBy: Prisma.PostOrderByWithRelationInput[] = [
@@ -103,6 +125,15 @@ export class PrismaBlogRepository extends BlogRepository {
       likesCount: _count.likes,
       commentsCount: _count.comments,
     }));
+  }
+  async countPublished(authorId: string) {
+    return this.prisma.post.count({ where: { authorId, status: 'published' } });
+  }
+  async findRepost(authorId: string, originalPostId: string) {
+    const row = await this.prisma.post.findUnique({
+      where: { authorId_originalPostId: { authorId, originalPostId } },
+    });
+    return row ? toPost(row) : undefined;
   }
   async delete(id: string) {
     await this.prisma.post.delete({ where: { id } });
