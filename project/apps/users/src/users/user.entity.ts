@@ -4,7 +4,7 @@ import type { User, PublicUser } from '@project/shared-types';
 import type { RegisterUserDto } from './user.dto';
 
 export class UserEntity implements User {
-  id = randomUUID();
+  id: string = randomUUID();
   createdAt = new Date().toISOString();
   passwordHash = '';
   email: string;
@@ -15,6 +15,18 @@ export class UserEntity implements User {
     this.email = input.email.trim().toLowerCase();
     this.name = input.name.trim();
     this.avatarId = input.avatarId;
+  }
+  static fromStored(input: User): UserEntity {
+    const user = new UserEntity({
+      email: input.email,
+      name: input.name,
+      password: '',
+      avatarId: input.avatarId,
+    });
+    user.id = input.id;
+    user.createdAt = input.createdAt;
+    user.passwordHash = input.passwordHash;
+    return user;
   }
   async setPassword(password: string) {
     this.passwordHash = await bcrypt.hash(password, 10);
