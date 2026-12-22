@@ -13,7 +13,13 @@ class TestRepository extends BlogRepository {
     return this.posts.get(id);
   }
   async list() {
-    return [...this.posts.values()];
+    return Promise.all(
+      [...this.posts.values()].map(async (p) => ({
+        ...p,
+        likesCount: await this.countLikes(p.id),
+        commentsCount: await this.countComments(p.id),
+      })),
+    );
   }
   async delete(id: string) {
     this.posts.delete(id);
@@ -21,6 +27,9 @@ class TestRepository extends BlogRepository {
       if (c.postId === id) this.comments.delete(key);
     for (const [key, l] of this.likes)
       if (l.postId === id) this.likes.delete(key);
+  }
+  async countComments(postId: string) {
+    return (await this.getComments(postId)).length;
   }
   async getComments(postId: string) {
     return [...this.comments.values()].filter((c) => c.postId === postId);

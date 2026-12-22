@@ -15,6 +15,8 @@ import {
   UpdatePostDto,
   CreateCommentDto,
   UserIdDto,
+  PostQueryDto,
+  CommentQueryDto,
 } from './blog.dto';
 import { BlogService } from './blog.service';
 @ApiTags('posts')
@@ -32,13 +34,13 @@ export class BlogController {
   @ApiQuery({ name: 'page', required: false })
   @ApiQuery({ name: 'limit', required: false })
   @ApiQuery({ name: 'status', required: false })
-  list(@Query() query: Parameters<BlogService['list']>[0]) {
+  list(@Query() query: PostQueryDto) {
     return this.service.list(query);
   }
   @Get('search') @ApiQuery({ name: 'q', required: true }) search(
     @Query('q') q: string,
   ) {
-    return q ? this.service.list({ search: q, limit: '20' }) : [];
+    return q ? this.service.list({ search: q, limit: 20 }) : [];
   }
   @Get(':id') detail(@Param('id') id: string) {
     return this.service.detail(id);
@@ -57,9 +59,9 @@ export class BlogController {
   }
   @Get(':id/comments') @ApiQuery({ name: 'page', required: false }) comments(
     @Param('id') id: string,
-    @Query('page') page: string,
+    @Query() query: CommentQueryDto,
   ) {
-    return this.service.comments(id, page);
+    return this.service.comments(id, query.page);
   }
   @Post(':id/comments') comment(
     @Param('id') id: string,

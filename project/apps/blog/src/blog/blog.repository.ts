@@ -1,14 +1,22 @@
 import { Injectable } from '@nestjs/common';
 import type { Post, Comment, Like } from '@project/shared-types';
-import type { Post as DbPost, Comment as DbComment } from '@prisma/client';
+import type {
+  Prisma,
+  Post as DbPost,
+  Comment as DbComment,
+} from '@prisma/client';
+import { PostQueryDto } from './blog.dto';
 import { PrismaService } from '../prisma/prisma.service';
 
 export abstract class BlogRepository {
   abstract save(post: Post): Promise<Post>;
   abstract find(id: string): Promise<Post | undefined>;
-  abstract list(): Promise<Post[]>;
+  abstract list(
+    query?: PostQueryDto,
+  ): Promise<(Post & { likesCount: number; commentsCount: number })[]>;
   abstract delete(id: string): Promise<void>;
-  abstract getComments(postId: string): Promise<Comment[]>;
+  abstract getComments(postId: string, page?: number): Promise<Comment[]>;
+  abstract countComments(postId: string): Promise<number>;
   abstract getComment(id: string): Promise<Comment | undefined>;
   abstract saveComment(comment: Comment): Promise<void>;
   abstract deleteComment(id: string): Promise<void>;
@@ -60,17 +68,53 @@ export class PrismaBlogRepository extends BlogRepository {
     const row = await this.prisma.post.findUnique({ where: { id } });
     return row ? toPost(row) : undefined;
   }
-  async list() {
-    return (await this.prisma.post.findMany()).map(toPost);
+  async list(query: PostQueryDto = {}) {
+    const where: Prisma.PostWhereInput = {
+      status:
+        query.status === 'draft' && query.authorId ? 'draft' : 'published',
+      authorId: query.authorId,
+      type: query.type,
+      tags: query.tag ? { has: query.tag.toLowerCase() } : undefined,
+      title: query.search
+        ? { contains: query.search, mode: 'insensitive' }
+        : undefined,
+    };
+    const orderBy: Prisma.PostOrderByWithRelationInput[] = [
+      ...(query.sort === 'likes'
+        ? [{ likes: { _count: 'desc' as const } }]
+        : query.sort === 'comments'
+          ? [{ comments: { _count: 'desc' as const } }]
+          : []),
+      { publishedAt: 'desc' },
+      { id: 'asc' },
+    ];
+    const take = query.limit ?? 25;
+    const rows = await this.prisma.post.findMany({
+      where,
+      orderBy,
+      take,
+      skip: ((query.page ?? 1) - 1) * take,
+      include: { _count: { select: { likes: true, comments: true } } },
+    });
+    return rows.map(({ _count, ...row }) => ({
+      ...toPost(row),
+      likesCount: _count.likes,
+      commentsCount: _count.comments,
+    }));
   }
   async delete(id: string) {
     await this.prisma.post.delete({ where: { id } });
   }
-  async getComments(postId: string) {
+  async countComments(postId: string) {
+    return this.prisma.comment.count({ where: { postId } });
+  }
+  async getComments(postId: string, page = 1) {
     return (
       await this.prisma.comment.findMany({
         where: { postId },
-        orderBy: { createdAt: 'desc' },
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        skip: (page - 1) * 50,
+        take: 50,
       })
     ).map(toComment);
   }

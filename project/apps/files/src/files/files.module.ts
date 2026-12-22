@@ -7,15 +7,23 @@ import {
   Module,
   NotFoundException,
   Param,
+  ParseUUIDPipe,
   Post,
 } from '@nestjs/common';
+import { IsString, IsNotEmpty, IsIn, IsInt, Min, Max } from 'class-validator';
 import { ApiProperty, ApiTags } from '@nestjs/swagger';
 import { randomUUID } from 'node:crypto';
 import type { FileInfo } from '@project/shared-types';
 class FileDto {
-  @ApiProperty() name!: string;
-  @ApiProperty({ enum: ['image/png', 'image/jpeg'] }) mimeType!: string;
-  @ApiProperty({ minimum: 1, maximum: 1048576 }) size!: number;
+  @ApiProperty() @IsString() @IsNotEmpty() name!: string;
+  @ApiProperty({ enum: ['image/png', 'image/jpeg'] })
+  @IsIn(['image/png', 'image/jpeg'])
+  mimeType!: string;
+  @ApiProperty({ minimum: 1, maximum: 1048576 })
+  @IsInt()
+  @Min(1)
+  @Max(1048576)
+  size!: number;
 }
 @Injectable()
 export class FilesRepository {
@@ -61,7 +69,7 @@ export class FilesController {
   @Post() create(@Body() dto: FileDto) {
     return this.service.create(dto);
   }
-  @Get(':id') find(@Param('id') id: string) {
+  @Get(':id') find(@Param('id', ParseUUIDPipe) id: string) {
     return this.service.find(id);
   }
 }

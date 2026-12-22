@@ -1,3 +1,6 @@
+import { JwtModule } from '@nestjs/jwt';
+import { TokenService } from './token.service';
+import { AccessGuard } from './access.guard';
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { UsersController } from './users.controller';
@@ -12,6 +15,7 @@ import {
 } from './user.model';
 @Module({
   imports: [
+    JwtModule.register({}),
     MongooseModule.forFeature([
       { name: UserModel.name, schema: UserSchema },
       { name: SubscriptionModel.name, schema: SubscriptionSchema },
@@ -20,6 +24,8 @@ import {
   controllers: [UsersController],
   providers: [
     UsersService,
+    TokenService,
+    AccessGuard,
     { provide: UserRepository, useClass: MongoUserRepository },
   ],
   exports: [UsersService],

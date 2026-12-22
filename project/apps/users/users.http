@@ -1,0 +1,25 @@
+@baseUrl = http://localhost:3001/api
+@accessToken = replace-with-access-token
+@refreshToken = replace-with-refresh-token
+
+### Регистрация
+POST {{baseUrl}}/users/register
+Content-Type: application/json
+
+{"email":"reader@example.org","name":"Reader","password":"sample123"}
+
+### Вход
+POST {{baseUrl}}/users/login
+Content-Type: application/json
+
+{"email":"reader@example.org","password":"sample123"}
+
+### Проверка access token
+GET {{baseUrl}}/users/check
+Authorization: Bearer {{accessToken}}
+
+### Обновление токенов
+POST {{baseUrl}}/users/refresh
+Content-Type: application/json
+
+{"refreshToken":"{{refreshToken}}"}

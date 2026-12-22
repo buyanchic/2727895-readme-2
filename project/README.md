@@ -74,3 +74,10 @@ npx nx run blog:serve
 ```
 
 Начальная миграция создаёт публикации, комментарии, лайки и ограничения целостности. Заполнение идемпотентно. `blog:db-reset` удаляет данные базы; используйте его только для локальной разработки. Примеры запросов находятся в `apps/blog/blog.http`.
+
+## Валидация и авторизация (задание 5.5)
+
+В `apps/users/.env` задайте два разных случайных секрета длиной минимум 32 символа: JWT_ACCESS_SECRET и JWT_REFRESH_SECRET. Access token действует 15 минут, refresh token — 7 дней. 
+POST /api/users/login возвращает пару токенов; POST /api/users/refresh принимает refreshToken; GET /api/users/check требует заголовок Authorization: Bearer <accessToken>. Изменение пароля и подписок разрешено только владельцу профиля. Примеры — в Swagger.
+
+GET /api/posts поддерживает page, limit (до 25), sort (date/likes/comments), authorId, type, tag и status. Фильтрация, сортировка и пагинация выполняются Prisma. Комментарии разбиваются на страницы по 50.
