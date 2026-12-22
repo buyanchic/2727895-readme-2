@@ -1,3 +1,4 @@
+import { NotificationPublisher } from '@project/shared-types';
 import {
   Body,
   Controller,
@@ -22,9 +23,23 @@ import { BlogService } from './blog.service';
 @ApiTags('posts')
 @Controller('posts')
 export class BlogController {
-  constructor(private readonly service: BlogService) {}
-  @Post() create(@Body() dto: CreatePostDto) {
-    return this.service.create(dto);
+  constructor(
+    private readonly service: BlogService,
+    private readonly notifications: NotificationPublisher,
+  ) {}
+  @Post() async create(@Body() dto: CreatePostDto) {
+    const post = await this.service.create(dto);
+    await this.notify(post);
+    return post;
+  }
+  private async notify(post: import('@project/shared-types').Post) {
+    if (post.status === 'published')
+      await this.notifications.emit('blog.published', {
+        postId: post.id,
+        authorId: post.authorId,
+        title: post.title ?? post.quote ?? post.url ?? 'Новая публикация',
+        publishedAt: post.publishedAt,
+      });
   }
   @Get()
   @ApiQuery({ name: 'authorId', required: false })
@@ -45,8 +60,13 @@ export class BlogController {
   @Get(':id') detail(@Param('id') id: string) {
     return this.service.detail(id);
   }
-  @Patch(':id') update(@Param('id') id: string, @Body() dto: UpdatePostDto) {
-    return this.service.update(id, dto);
+  @Patch(':id') async update(
+    @Param('id') id: string,
+    @Body() dto: UpdatePostDto,
+  ) {
+    const post = await this.service.update(id, dto);
+    await this.notify(post);
+    return post;
   }
   @Delete(':id')
   @HttpCode(204)
@@ -54,8 +74,13 @@ export class BlogController {
   remove(@Param('id') id: string, @Query('userId') userId: string) {
     return this.service.remove(id, userId);
   }
-  @Post(':id/reposts') repost(@Param('id') id: string, @Body() dto: UserIdDto) {
-    return this.service.repost(id, dto.userId);
+  @Post(':id/reposts') async repost(
+    @Param('id') id: string,
+    @Body() dto: UserIdDto,
+  ) {
+    const post = await this.service.repost(id, dto.userId);
+    await this.notify(post);
+    return post;
   }
   @Get(':id/comments') @ApiQuery({ name: 'page', required: false }) comments(
     @Param('id') id: string,

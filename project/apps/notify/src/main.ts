@@ -3,12 +3,27 @@
  * This is only a minimal backend to get started.
  */
 
+import { ConfigService } from '@nestjs/config';
+import { Transport, MicroserviceOptions } from '@nestjs/microservices';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app/app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  const config = app.get(ConfigService);
+  app.connectMicroservice<MicroserviceOptions>({
+    transport: Transport.RMQ,
+    options: {
+      urls: [config.getOrThrow<string>('RABBITMQ_URL')],
+      queue: config.getOrThrow<string>('RABBITMQ_QUEUE'),
+      queueOptions: { durable: true },
+      noAck: false,
+      prefetchCount: 10,
+    },
+  });
+  await app.startAllMicroservices();
+  app.enableShutdownHooks();
   const globalPrefix = 'api';
   app.setGlobalPrefix(globalPrefix);
   const port = process.env.PORT || 3004;

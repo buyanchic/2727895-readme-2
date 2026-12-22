@@ -1,3 +1,4 @@
+import { NotificationPublisher } from '@project/shared-types';
 import { JwtModule } from '@nestjs/jwt';
 import { TokenService } from './token.service';
 import { AccessGuard } from './access.guard';
@@ -23,6 +24,7 @@ import {
   ],
   controllers: [UsersController],
   providers: [
+    NotificationPublisher,
     UsersService,
     TokenService,
     AccessGuard,

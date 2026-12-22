@@ -1,0 +1,5 @@
+@cronSecret = replace-with-local-cron-secret
+
+### Отправить накопленные уведомления
+POST http://localhost:3004/api/notifications/send
+X-Cron-Secret: {{cronSecret}}

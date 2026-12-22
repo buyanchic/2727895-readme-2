@@ -1,3 +1,4 @@
+import { NotificationPublisher } from '@project/shared-types';
 import {
   Body,
   Controller,
@@ -34,11 +35,18 @@ export class UsersController {
   constructor(
     private readonly service: UsersService,
     private readonly tokens: TokenService,
+    private readonly notifications: NotificationPublisher,
   ) {}
   @Post('register')
   @ApiOperation({ summary: 'Регистрация пользователя' })
-  register(@Body() dto: RegisterUserDto) {
-    return this.service.register(dto);
+  async register(@Body() dto: RegisterUserDto) {
+    const user = await this.service.register(dto);
+    await this.notifications.emit('users.registered', {
+      userId: user.id,
+      email: user.email,
+      name: user.name,
+    });
+    return user;
   }
   @Post('login')
   @HttpCode(200)
