@@ -6,7 +6,12 @@ import {
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { Post, Comment } from '@project/shared-types';
-import { CreatePostDto, CreateCommentDto, UpdatePostDto } from './blog.dto';
+import {
+  CreatePostDto,
+  CreateCommentDto,
+  UpdatePostDto,
+  PostQueryDto,
+} from './blog.dto';
 import { BlogRepository } from './blog.repository';
 
 @Injectable()
@@ -118,50 +123,11 @@ export class BlogService {
     return {
       ...post,
       likesCount: await this.repository.countLikes(id),
-      commentsCount: (await this.repository.getComments(id)).length,
+      commentsCount: await this.repository.countComments(id),
     };
   }
-  async list(
-    query: {
-      authorId?: string;
-      type?: string;
-      tag?: string;
-      sort?: string;
-      page?: string;
-      limit?: string;
-      status?: string;
-      search?: string;
-    } = {},
-  ) {
-    const page = Math.max(1, parseInt(query.page || '1', 10) || 1),
-      limit = Math.min(
-        25,
-        Math.max(1, parseInt(query.limit || '25', 10) || 25),
-      );
-    const filtered = (await this.repository.list())
-      .filter(
-        (p) =>
-          p.status ===
-          (query.status === 'draft' && query.authorId ? 'draft' : 'published'),
-      )
-      .filter((p) => !query.authorId || p.authorId === query.authorId)
-      .filter((p) => !query.type || p.type === query.type)
-      .filter((p) => !query.tag || p.tags.includes(query.tag.toLowerCase()))
-      .filter(
-        (p) =>
-          !query.search ||
-          p.title?.toLowerCase().includes(query.search.toLowerCase()),
-      );
-    const posts = (
-      await Promise.all(filtered.map((p) => this.detail(p.id)))
-    ).sort((a, b) =>
-      query.sort === 'likes'
-        ? b.likesCount - a.likesCount
-        : query.sort === 'comments'
-          ? b.commentsCount - a.commentsCount
-          : b.publishedAt.localeCompare(a.publishedAt),
-    );
-    return posts.slice((page - 1) * limit, page * limit);
+  async list(query: PostQueryDto = {}) {
+    return this.repository.list(query);
   }
   async update(id: string, dto: UpdatePostDto) {
     const old = await this.requirePost(id);
@@ -239,14 +205,10 @@ export class BlogService {
     await this.repository.saveComment(comment);
     return comment;
   }
-  async comments(postId: string, page: string = '1') {
+  async comments(postId: string, page: number = 1) {
     if ((await this.requirePost(postId)).status !== 'published')
       throw new NotFoundException();
-    const offset = (Math.max(1, parseInt(page, 10) || 1) - 1) * 50;
-    return (await this.repository.getComments(postId)).slice(
-      offset,
-      offset + 50,
-    );
+    return this.repository.getComments(postId, page);
   }
   async removeComment(postId: string, id: string, userId: string) {
     const c = await this.repository.getComment(id);

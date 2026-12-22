@@ -13,6 +13,12 @@ import { AppService } from './app.service';
       envFilePath: ['apps/users/.env', '.env'],
       validate: (env) => {
         buildMongoUri(env);
+        for (const key of ['JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET']) {
+          if (typeof env[key] !== 'string' || env[key].length < 32)
+            throw new Error(key + ' must contain at least 32 characters');
+        }
+        if (env.JWT_ACCESS_SECRET === env.JWT_REFRESH_SECRET)
+          throw new Error('JWT secrets must differ');
         return env;
       },
     }),
